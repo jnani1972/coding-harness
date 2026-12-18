@@ -6,7 +6,7 @@ description: Every rule in docs/ (red-first tests, KEEP proofs, one green suite,
   gates that hold; this item ports their GENERIC mechanism into one stdlib-only Python 3.11+ program `harness`
   (subcommands red, keep, suite, check-commit, deploy, migrate, standards, guard, notify, init), driven by one
   per-project `harness.toml`, records under the project's `.git/harness/`. Design only; no code yet.
-status: IMPLEMENTED — design APPROVED 2026-12-18 (owner questions 1–9 "as recommended"; threat model option 1); built L1–L8; both code reviews folded; 143 tests OK; diff reconfirmed 2026-12-18
+status: CLOSED — committed 1c49011 (the adoption baseline) and adopted on this repo 2026-12-18 with the commit hook + records only (init's guard / deny would block developing the harness itself — H-0008); design APPROVED 2026-12-18 (owner questions 1–9 "as recommended"; threat model option 1); built L1–L8; both code reviews folded; 143 tests OK; diff reconfirmed 2026-12-18
 parent: —
 ---
 
@@ -842,7 +842,7 @@ report per kind (capture command in an XML comment at the top).
 | `tests/test_guard.py::GuardTest::test_fails_open_on_bad_input` | invalid JSON on stdin → exit 1 (not 2) with "not blocking" | let the exception exit 2 |
 | `tests/test_guard.py::GuardTest::test_crash_with_bypass_text_blocks` | a command that crashes the parser and contains `--no-verify` (or `HARNESS_FORCE_`) → exit 2 | fail open unconditionally |
 | `tests/test_guard.py::GuardTest::test_non_bash_tool_ignored` | `tool_name: Edit` → exit 0 | judge every tool |
-| `tests/test_cli.py::CliTest::test_old_python_guard_and_notify_exit_1_others_2` | under a version check forced to fail (env hook in the launcher for tests), `guard` / `notify` exit 1 and `check-commit` exits 2 | exit 2 for all |
+| DELETE `tests/test_cli.py::CliTest::test_old_python_guard_and_notify_exit_1_others_2` (moved to FloorTest, below) | under a version check forced to fail (env hook in the launcher for tests), `guard` / `notify` exit 1 and `check-commit` exits 2 | exit 2 for all |
 | `tests/test_cli.py::CliTest::test_usage_exit_2` | unknown subcommand / missing args exit 2 | exit 1 |
 | `tests/test_notify.py::NotifyTest::test_runs_command_with_message_in_env` | Notification JSON → command sees `HARNESS_MESSAGE` = `<repo>: <message>`; a `$(…)` in the message is not executed | interpolate into the command |
 | `tests/test_notify.py::NotifyTest::test_no_command_and_failing_command_exit_0` | no command → 0; command exiting 1 → still 0 | propagate the exit |
@@ -868,7 +868,7 @@ proven red with `bin/harness red` before its fix (the last two against their mut
 | `tests/test_review_commit.py::MergeTest::test_merge_staged_tree_must_equal_the_merge_result` | a clean merge passes on U1 + suite; a gated edit slipped into it is judged like any commit (HIGH-1) | trust MERGE_HEAD alone |
 | `tests/test_review_commit.py::PassedTest::test_real_pass_writes_the_passed_record_dry_run_does_not` | a real pass writes `passed/<write-tree>`; a dry run does not (HIGH-2) | write in dry run / never |
 | `tests/test_review_commit.py::FlagTest::test_assume_unchanged_or_skip_worktree_gated_file_refused` | a flagged gated file refuses the commit (HIGH-6; 2 subtests) | ignore `ls-files -v` |
-| `tests/test_review_commit.py::HiddenTest::test_unclosed_comment_link_reference_and_short_fence_hide` | an unclosed `<!--`, a `[//]: #` line, and a 4-tick fence "closed" by 3 ticks hide tokens (MED-2; 3 subtests) | the old stripper |
+| `tests/test_review_commit.py::HiddenTest::test_unclosed_comment_link_reference_and_short_fence_hide` | an unclosed HTML-comment opener, a `[//]: #` line, and a 4-tick fence "closed" by 3 ticks hide tokens (MED-2; 3 subtests) | the old stripper |
 | `tests/test_review_commit.py::KeepRowTest::test_keep_row_case_must_exist_in_heads_file` | a KEEP row for a test not in HEAD's file refuses (MED-3) | accept new KEEP tests |
 | `tests/test_review_commit.py::DuplicateTest::test_modified_doc_taking_another_id_refused` | a MODIFIED doc renamed to another doc's ID refuses (MED-6) | check added docs only |
 | `tests/test_review_commit.py::CitationTest::test_review_must_cite_a_design_dir_file_naming_the_item` | citing a file outside the design dir refuses (LOW-5) | accept any index file |
@@ -1010,7 +1010,7 @@ split sound, JUnit seam real; gaps were unnamed owners, one gating hole, unteste
 - A12 `notify` shallow — no change (owner decision 1). A13 `deferred_items` key — no change.
 ### Design red team — blind; report path; each finding's disposition
 Blind red team, 2026-12-18; report `design/reviews/H-0001-redteam.md`; verdict **NEEDS-CHANGES**. All findings
-ADOPTED into the design (orchestrator's dispositions; owner rulings owed where marked):
+ADOPTED into the design (orchestrator's dispositions; the owner's rulings where marked were given 2026-12-18, §14):
 - H1 `.git` and the harness checkout writable — ADOPTED: both protected, init adds `permissions.deny`, guard rows.
 - H2 agents can self-grant overrides — ADOPTED: guard refuses any `HARNESS_FORCE_` text (owner question 4).
 - H3 opt-in gated surface fails open — ADOPTED: `ungated` model, `harness.toml` always gated (owner question 9).

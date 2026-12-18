@@ -8,4 +8,6 @@
 | H-0004 | The standards check for JS / TS (today Python only) | STUB | H-0001 | — |
 | H-0005 | Running several runners' suites in parallel | STUB | H-0001 | — |
 | H-0006 | A real security boundary: gate state (proof / suite / passed-gate records) owned and written by a separate OS user or a server-side check, so a same-user agent cannot forge it (owner's threat-model ruling, 2026-12-18) | STUB | H-0001 | — |
+| H-0008 | `harness init` run on the harness's OWN repo adds the guard's protection of the harness checkout and the `Edit(//<harness>/**)` deny, which blocks developing the harness itself; init should detect that the project IS the harness checkout and install only the commit hook + records (found at adoption 2026-12-18; the repo runs with the hook only meanwhile) | STUB | H-0001 | — |
+| H-0009 | The design-doc stripper treats an HTML-comment opener inside an inline code span (backticks) as a real unclosed comment and hides the rest of the doc — in rendered Markdown it is visible code; skip comment markers inside inline code (found by the gate's first real run on H-0001, 2026-12-18; the doc was reworded meanwhile) | STUB | H-0001 | — |
 | H-0007 | `Config.tables` deeply immutable (today only the top level is) — code architecture pass F1 | STUB | H-0001 | — |
