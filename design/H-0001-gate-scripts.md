@@ -6,7 +6,7 @@ description: Every rule in docs/ (red-first tests, KEEP proofs, one green suite,
   gates that hold; this item ports their GENERIC mechanism into one stdlib-only Python 3.11+ program `harness`
   (subcommands red, keep, suite, check-commit, deploy, migrate, standards, guard, notify, init), driven by one
   per-project `harness.toml`, records under the project's `.git/harness/`. Design only; no code yet.
-status: REVIEWED — both design reviews folded; owner questions 1–9 ruled "as recommended" 2026-12-18; design approval owed
+status: REVIEWED — both design reviews folded; owner questions 1–9 ruled "as recommended" 2026-12-18; design APPROVED 2026-12-18; build in progress
 parent: —
 ---
 
@@ -1013,4 +1013,4 @@ commit since the service's last deploy (or since `harness.toml` was added), and 
 refused; 6. ship the unittest → JUnit helper; 7. per-project guard rules in `harness.toml`; 8. standards Python-only
 for now; 9. gated = every tracked file except an `ungated` list.
 
-Not yet approved — "design approved" owed.
+design approved 2026-12-18 — owner, verbatim: "H-0001 design approved".
