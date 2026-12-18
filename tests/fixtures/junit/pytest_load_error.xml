@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CAPTURED 2026-12-18, pytest 8.3.5: tests/test_load.py starts `import nosuchmodule` (exit 2):
+     python3 -m pytest -q -p no:cacheprovider -o junit_family=xunit1 ‑‑junitxml=pytest_load_error.xml tests/test_load.py
+     (‑‑ is U+2011 twice: an XML comment cannot hold two hyphens) error body trimmed, hostname scrubbed -->
+<testsuites><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="0.236" timestamp="2026-12-18T11:20:57.029798+00:00" hostname="host"><testcase classname="" name="tests.test_load" file="tests/test_load.py" time="0.000"><error message="collection failure">(body trimmed)</error></testcase></testsuite></testsuites>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- CAPTURED 2026-12-18, vitest 4.1.2: src/load.test.js imports a missing './nope.js' (exit 1). The load error is a
+     <failure>, not an <error>, named by the FILE PATH — only case_defined tells it from a red test:
+     vitest run ‑‑root . ‑‑reporter=junit ‑‑outputFile.junit=vitest_load_error.xml (‑‑ is U+2011 twice) src/load.test.js. Body trimmed. -->
+<testsuites name="vitest tests" tests="1" failures="1" errors="0" time="0">
+    <testsuite name="src/load.test.js" timestamp="2026-12-18T11:21:09.978Z" hostname="host" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="src/load.test.js" name="src/load.test.js" time="0">
+            <failure message="Cannot find module &apos;./nope.js&apos; imported from /tmp/capture/vt/frontend/src/load.test.js" type="Error">(body trimmed)</failure>
+        </testcase>
+    </testsuite>
+</testsuites>

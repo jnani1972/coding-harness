@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- VERIFY — NOT CAPTURED (no jest on the build host, 2026-12-18). Hand-written: jest-junit reports a suite that
+     fails to load as one failed testcase named "Test suite failed to run" with the file as classname. -->
+<testsuites name="jest tests" tests="1" failures="1" errors="0" time="0.1">
+  <testsuite name="src/a.test.js" errors="0" failures="1" skipped="0" timestamp="2026-12-18T00:00:00" time="0" tests="1">
+    <testcase classname="src/a.test.js" name="Test suite failed to run" time="0" file="src/a.test.js">
+      <failure>Cannot find module './nope' from 'src/a.test.js'</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

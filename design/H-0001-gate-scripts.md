@@ -6,7 +6,7 @@ description: Every rule in docs/ (red-first tests, KEEP proofs, one green suite,
   gates that hold; this item ports their GENERIC mechanism into one stdlib-only Python 3.11+ program `harness`
   (subcommands red, keep, suite, check-commit, deploy, migrate, standards, guard, notify, init), driven by one
   per-project `harness.toml`, records under the project's `.git/harness/`. Design only; no code yet.
-status: REVIEWED — both design reviews folded; owner questions 1–9 ruled "as recommended" 2026-12-18; design APPROVED 2026-12-18; build in progress
+status: IMPLEMENTED — design APPROVED 2026-12-18 (owner questions 1–9 "as recommended"; threat model option 1); built L1–L8; both code reviews folded; 143 tests OK; diff reconfirmed 2026-12-18
 parent: —
 ---
 
@@ -739,7 +739,8 @@ report per kind (capture command in an XML comment at the top).
 | `tests/test_config.py::ConfigTest::test_red_on_unsupported_kind_exits_2` | `harness red` on a file of a runner with no supported kind exits 2 | guess a mapping |
 | `tests/test_paths.py::GlobTest::test_star_does_not_cross_slash_and_doublestar_does` | `app/*.py` misses `app/x/y.py`; `app/**/*.py` hits `app/y.py` and `app/x/y.py` | translate `*` to `.*` |
 | `tests/test_paths.py::GatedTest::test_everything_gated_except_ungated_and_toml_always` | `tests/conftest.py`, `app/a.py`, `Makefile` gated; `design/x.md`, `README.md` not; `harness.toml` gated even when listed in `ungated` | invert to an opt-in list / honour `ungated` for harness.toml |
-| `tests/test_suite.py::SuiteTest::test_chmod_or_delete_of_gated_file_voids_record` | after a green suite, chmod-ing (or deleting) a gated file makes `check-commit` and `deploy` report "no green suite record"; editing an ungated `.md` does not | hash content only / hash ungated docs |
+| `tests/test_suite.py::SuiteTest::test_chmod_or_delete_of_gated_file_voids_record` | after a green suite, chmod-ing (or deleting) a gated file makes `check-commit` report "no green suite record"; editing an ungated `.md` does not (the deploy half is its own row in test_deploy.py — added at L4, after this file was proven) | hash content only / hash ungated docs |
+| `tests/test_deploy.py::DeployTest::test_chmod_of_gated_file_voids_suite_record_at_deploy` | (as built) after a green suite, a committed chmod of a gated file makes `deploy` refuse "no green suite record" | hash content only |
 | `tests/test_junit.py::MapTest::test_pytest_xunit1_class_and_module_ids` | captured report → `tests/test_x.py::TestC::test_y`, `…::test_p[1]`, and a module-level `tests/test_x.py::test_z` (classname == M) | require "starts with `M.`" only |
 | `tests/test_junit.py::MapTest::test_pytest_xunit2_without_file_attribute` | captured default report (no `file` attr) → the same ids | rely on the `file` attribute |
 | `tests/test_junit.py::MapTest::test_pytest_rootdir_differs_from_cwd` | classname dotted from the repo top while `cwd` is a subdir → class kept | try `M` from `cwd` only |
@@ -747,6 +748,7 @@ report per kind (capture command in an XML comment at the top).
 | `tests/test_junit.py::MapTest::test_jest_junit_stated_config_ids` | captured jest-junit report under the stated env → `src/a.test.js::outer > does x` and a top-level `src/a.test.js::does y` | keep the leading ` > ` |
 | `tests/test_junit.py::MapTest::test_gotestsum_package_cases_filtered_to_file` | captured package report → only cases whose top-level `TestX` is defined in the named file; `TestX/sub` kept as one id | record the whole package |
 | `tests/test_junit.py::MapTest::test_unittest_junit_ids_and_imports` | `unittest_junit.py` on `tests/test_calc.py` (which imports `app.calc`) runs and yields `tests/test_calc.py::CalcTest::test_add` | omit the `sys.path` insert / write classname without the package |
+| `tests/test_junit.py::MapTest::test_unittest_junit_subtest_failure_fails_its_test` | (as built — found by the L2 dogfood red run) a test whose only failure is inside a `subTest` is reported `FAILED`, not `PASSED` | record a sub-test's failure under the sub-test object |
 | `tests/test_junit.py::RefuseTest::test_error_element_refuses` | a testcase with `<error>` refuses the whole run | treat error as failure |
 | `tests/test_junit.py::RefuseTest::test_load_error_reported_as_failure_refuses` | each kind's captured load-error report (a `<failure>` whose case is not in the file) refuses | skip `case_defined` |
 | `tests/test_junit.py::RefuseTest::test_other_file_attribute_refuses` | a testcase whose `file` names another file refuses | attribute to the named file anyway |
@@ -778,6 +780,7 @@ report per kind (capture command in an XML comment at the top).
 | `tests/test_commit_gate.py::DocTest::test_staged_doc_must_be_named` | staging another item's doc without naming it → refused with the ID to add | skip D1 |
 | `tests/test_commit_gate.py::DocTest::test_added_doc_with_taken_id_refused` | a new doc claiming an existing ID → refused with the next free ID | check by filename only |
 | `tests/test_commit_gate.py::DocTest::test_claim_with_not_run_review_refused` | status changed to IMPLEMENTED while §12 reads `Not run` → refused | judge only unchanged status |
+| `tests/test_commit_gate_claims.py::ClaimTest::test_unchanged_done_status_is_not_rejudged` | (as built — the surviving mutant of the L3 spot-check) a staged edit to a doc already CLOSED at HEAD is not judged as a claim; changing a status to CLOSED is | judge every finished doc a commit touches |
 | `tests/test_commit_gate.py::DocTest::test_claim_with_undefined_test_refused` | status changed to IMPLEMENTED while §6 names a test absent from the index → refused | skip id resolution |
 | `tests/test_commit_gate.py::DocTest::test_untouched_template_copy_claim_refused` | a template copy marked IMPLEMENTED → refused (template body = empty) | only check for the owed words |
 | `tests/test_commit_gate.py::DocTest::test_docs_only_commit_passes_without_gates` | a commit of only ungated files with an unreviewed doc passes | apply gates to every commit |
@@ -857,6 +860,48 @@ Rows deleted against the first draft: `DELETE tests/test_paths.py::SurfaceHashTe
 `test_only_this_docs_rows_bind`); the deploy MEMBERS-of-newer-records mutant the red team listed is moot (A4 deleted
 the behaviour).
 
+**Rows added by the code reviews (2026-12-18)** — each in a NEW file (the earlier files were proven whole, E1), each
+proven red with `bin/harness red` before its fix (the last two against their mutants, then reverted):
+
+| test id | behaviour | the mutation that must make it fail |
+|---|---|---|
+| `tests/test_review_commit.py::MergeTest::test_merge_staged_tree_must_equal_the_merge_result` | a clean merge passes on U1 + suite; a gated edit slipped into it is judged like any commit (HIGH-1) | trust MERGE_HEAD alone |
+| `tests/test_review_commit.py::PassedTest::test_real_pass_writes_the_passed_record_dry_run_does_not` | a real pass writes `passed/<write-tree>`; a dry run does not (HIGH-2) | write in dry run / never |
+| `tests/test_review_commit.py::FlagTest::test_assume_unchanged_or_skip_worktree_gated_file_refused` | a flagged gated file refuses the commit (HIGH-6; 2 subtests) | ignore `ls-files -v` |
+| `tests/test_review_commit.py::HiddenTest::test_unclosed_comment_link_reference_and_short_fence_hide` | an unclosed `<!--`, a `[//]: #` line, and a 4-tick fence "closed" by 3 ticks hide tokens (MED-2; 3 subtests) | the old stripper |
+| `tests/test_review_commit.py::KeepRowTest::test_keep_row_case_must_exist_in_heads_file` | a KEEP row for a test not in HEAD's file refuses (MED-3) | accept new KEEP tests |
+| `tests/test_review_commit.py::DuplicateTest::test_modified_doc_taking_another_id_refused` | a MODIFIED doc renamed to another doc's ID refuses (MED-6) | check added docs only |
+| `tests/test_review_commit.py::CitationTest::test_review_must_cite_a_design_dir_file_naming_the_item` | citing a file outside the design dir refuses (LOW-5) | accept any index file |
+| `tests/test_review_more.py::MoreTest::test_citation_under_design_dir_must_name_the_item` | citing a design-dir file of ANOTHER item refuses (LOW-5) | drop the ID check |
+| `tests/test_review_deploy.py::ReviewDeployTest::test_commit_without_passed_record_refused` | a shipped commit with no passed record refuses; with one deploys (HIGH-2) | skip the check |
+| `tests/test_review_deploy.py::ReviewDeployTest::test_merge_commit_judged_with_cc` | an ID-less evil merge refuses (HIGH-1) | `diff-tree` without `--cc` |
+| `tests/test_review_deploy.py::ReviewDeployTest::test_assume_unchanged_gated_file_refused` | a flagged gated file refuses the deploy (HIGH-6) | ignore flags |
+| `tests/test_review_deploy.py::ReviewDeployTest::test_dirty_after_the_command_marks_dirty` | a gated edit during the command marks the record DIRTY (MED-7) | check dirtiness once |
+| `tests/test_review_guard.py::ReviewGuardTableTest::test_review_table` | every bypass the review measured is blocked; read-only look-alikes are allowed (HIGH-2/3/4, MED-1, LOW-9, G1, G2; subtests) | delete any one rule |
+| `tests/test_review_guard.py::ReviewGuardTableTest::test_dot_glob_false_positive_names_the_real_reason` | `find … -name '*' -delete` is not called a secrets read (LOW-6) | match `*` against `.env` |
+| `tests/test_review_guard.py::UnprotectedTest::test_unprotected_covering_the_repo_is_refused` | `unprotected` = `.` / `.git` / `harness.toml` is a config error; the guard keeps its built-in rules (MED-4) | honour the entry |
+| `tests/test_review_more.py::MoreTest::test_cd_moves_the_cwd_for_later_segments` | a literal `cd` moves the cwd for later segments, both ways (HIGH-3) | ignore `cd` |
+| `tests/test_review_misc.py::OverrideTest::test_overrides_are_ignored_inside_claude_code` | `CLAUDECODE` set → no override honoured, none logged (HIGH-4) | honour the variable |
+| `tests/test_review_misc.py::InitTest::test_deny_rules_use_the_absolute_double_slash` | the harness deny rules read `Edit(//…)` (HIGH-5) | a single `/` |
+| `tests/test_review_misc.py::InitTest::test_wrong_checkout_exits_1` | init in a linked worktree exits 1 (arch R1) | Usage (2) |
+| `tests/test_review_misc.py::MigrateTest::test_migrate_runs_heads_commands_not_the_work_trees` | an uncommitted harness.toml edit does not change the apply command (MED-4) | read the work tree |
+| `tests/test_review_misc.py::MigrateTest::test_apply_log_exists_while_the_command_runs` | the apply log exists before the command (MED-5 / C1) | write it after |
+| `tests/test_review_misc.py::UnitTest::test_fill_replaces_placeholders_in_one_pass` | a value holding `{junit}` is not substituted again (LOW-1) | sequential replace |
+| `tests/test_review_misc.py::UnitTest::test_dry_run_ok_reads_the_header_line_only` | a `sha256` in the command's output licenses nothing (LOW-2) | search every line |
+| `tests/test_review_misc.py::UnitTest::test_jest_case_must_name_the_run_file` | a jest case of another file refuses (LOW-7) | no classname check |
+| `tests/test_review_misc.py::FloorTest::test_old_python_guard_and_notify_exit_1_others_2` | (REFACTOR of test_cli's floor row, driven by a replaced `sys.version_info`) | exit 2 for all |
+| `tests/test_review_misc.py::FloorTest::test_the_floor_env_knob_is_gone` | `HARNESS_TEST_PYTHON_FLOOR` changes nothing (LOW-8) | keep the knob |
+
+Verdicts for existing tests changed by the review fold (REFACTOR — the invariant lives, the assertion named a now-
+removed detail): `test_cli.py::CliTest::test_old_python_guard_and_notify_exit_1_others_2` DELETE (moved to FloorTest,
+LOW-8); `test_guard.py::GuardTest::test_crash_with_bypass_text_blocks` (an unparsable command is now blocked, MED-1);
+`test_commit_gate.py::MessageTest::test_merge_needs_suite_record` (a real clean merge, HIGH-1);
+`test_commit_gate.py::ProofTest::test_keep_row_needs_keep_record_at_current_head` (the test exists at HEAD first,
+MED-3); `test_init.py::InitTest::test_fresh_project_gets_everything` (`//`, HIGH-5). **These four files' earlier red
+records no longer match their content, and a file of mostly-green rows cannot be re-proven red as a whole (Risk 2) —
+owner ruling owed on how they are bound at commit.** `FloorTest::test_old_python…` was green before its change (a
+moved row, not a new behaviour) and holds no FAILED line.
+
 Red / keep proof records: L1 rows are proven red by pasting each red run into this section before code (the tool does
 not exist yet); from L2 on, `harness red` in this repo (its own `harness.toml`, runner kind `unittest`). No KEEP rows:
 nothing exists to survive. Verdicts for existing affected tests: none — the repo has no tests.
@@ -896,7 +941,33 @@ walked through red → suite → commit → deploy → migrate with the fake com
 (3) this repo's own commits from L3 on pass `harness check-commit`. Expected: zero manual steps beyond editing
 `harness.toml`.
 
+**As built (2026-12-18), against the list above:** also `.gitignore` (`__pycache__/`, this repo and the sample
+project) — `gated_hash` covers untracked, non-ignored files, so the bytecode a suite run writes voided the suite's own
+record; adopting projects must git-ignore their build caches (README, docs/05, docs/06 and the harness.toml skeleton
+say so). `templates/harness.toml` — the skeleton `init` writes (a template beside the other two, rather than a
+string constant in `init.py`). `tests/test_commit_gate_claims.py` — a row added after test_commit_gate.py was proven
+lives in its own file (E1). `tests/fixtures/junit/` holds `pytest_rootdir.xml` and `unittest_junit.xml`; jest and
+gotestsum reports are hand-written and marked VERIFY (neither runner on the build host).
+
+**Review fold (2026-12-18):** `tests/test_review_{commit,deploy,guard,misc,more}.py` (new); `tests/support.py` —
+`commit()` now also writes the passed-gate record the hook would (a commit "through the gate"), `commit_raw()` is a
+`--no-verify` commit, the initial adoption commit is raw, `CLAUDECODE` is stripped from the child env, `run(cwd=)`.
+New records: `passed/<tree>` (§4.3). New public owners: `records.{write_atomic, write_passed, has_passed,
+begin_migration_log, end_migration_log}`, `paths.{relative, migration_dir, in_service, flagged}`,
+`config.config_at`, `designdoc.item_doc`, `standards.{judged, STAGED}`, `refusal.{log_overrides}`, `proc.run(env=)`;
+deleted: `deploy.head_config`, `init._write_atomic`, `records.migration_log`, bin/harness's floor env knob.
+README + docs/06 gained the threat model; README the adoption notes (LOW-3, LOW-4) and jest's `--runTestsByPath`;
+docs/05 the KEEP-in-HEAD rule and the helper-edit ceiling (MED-3).
+
 ## 9. Proportion
+
+As built after the review fold: ~2,820 lines of Python in `harness/` + `bin/harness` (guard ~540 — a subset port of
+the source's 865: the rules of §4.10 plus the review's cheap closures, no following of script files — the owner's
+threat model, §14) and ~2,160 lines of tests; every function ≤ 25 lines, nesting ≤ 2
+(checked by `harness standards` on itself). The template's §12 bodies stay EMPTY, with the "Not run." guidance in a
+comment: §4.7 asked for visible `Not run` bodies, but the row `test_untouched_template_copy_claim_refused` expects
+a template copy to read "missing or empty" — with `Not run` bodies every unreviewed doc equals the template and
+reads "missing or empty" instead of "still reads Not run".
 
 Ten subcommands is what the owner decided; each ports a mechanism the source measured as needed, and the review
 added only closures of measured holes (gated set, `.git` protection, owner-only overrides, the deploy range). Not
@@ -963,9 +1034,54 @@ ADOPTED into the design (orchestrator's dispositions; owner rulings owed where m
 - Surviving mutants listed — each has a row now (keep HEAD once, DIRTY from the variable, pytest xunit2, hook fails
   closed, init guard command exits 1, the guard rows); "deploy reads MEMBERS of newer records" moot (behaviour deleted).
 ### Architecture pass (code)
-Not run.
+Non-author pass, 2026-12-18; report `design/reviews/H-0001-architecture-code.md`. Dispositions (orchestrator's,
+folded 2026-12-18):
+- C1 migration log format / timing — FIXED: `records.begin_migration_log` (header written atomically before the
+  command) + `end_migration_log`; migrate composes nothing (row `test_apply_log_exists_while_the_command_runs`).
+- C2 notify bypassed proc — FIXED: `proc.run(env=)`, notify calls it.
+- C3 quiet-hours timeout / override loop in callers — FIXED: `refusal.quiet_problem(command, top, run)` owns the
+  60 s; `refusal.log_overrides`.
+- C4 service of a path — FIXED: `paths.in_service`, `paths.migration_dir`. C5 — FIXED: `paths.relative`.
+- C6 two standards file sets — FIXED: `standards.judged` + `STAGED` ("ACM"), read by check-commit.
+- C7 one item → one doc twice — FIXED: `designdoc.item_doc`, read by check-commit and deploy (same message).
+- C8 newline-split path lists — FIXED: `proc.z` in suite and standards. C9 — FIXED: `config.config_at`;
+  `deploy.head_config` deleted. C10 — FIXED: `records.write_atomic` (mode kept), init's copy deleted. C11 — FIXED:
+  init's defaults from `config.SCHEMA`. C12 — FIXED: `proofs._run_settled` (also closes the deleted-file traceback).
+  C13 — FIXED: `deploy._worktree_paths`.
+- G1 nesting cap — FIXED: past `MAX_DEPTH`, CRASH_BLOCK text blocks (table row). G2 — FIXED: restore / checkout of a
+  gate file blocks (4 table rows). G3 — FIXED: one `_is_settings`.
+- R1 — FIXED as ruled (exit 1 everywhere): init's wrong checkout is a refusal (row `test_wrong_checkout_exits_1`).
+- F1 — FILED as H-0007 (no change).
 ### Code review — blind; report path; each finding FIXED or DISMISSED with a checkable reason
-Not run.
+Blind code review, 2026-12-18; report `design/reviews/H-0001-code-review.md`; verdict NEEDS-CHANGES (6 HIGH, 7 MED,
+9 LOW). Folded under the owner's threat model (§14, option 1). Each FIXED finding names its row (§6, "Rows added by
+the code reviews"):
+- HIGH-1 merges — FIXED: check-commit's merge path only for a CLEAN merge (staged tree = `git merge-tree
+  --write-tree HEAD MERGE_HEAD`), else the full gates; deploy reads `diff-tree --cc`.
+- HIGH-2 hook skips — FIXED: `passed/<tree>` on a real pass; deploy refuses a shipped commit without one (the
+  adoption commit that added harness.toml is the exempt baseline); guard blocks `--no-v…`, `GIT_CONFIG_*`,
+  `update-index`; chmod / chown judge every argument.
+- HIGH-3 guard paths — FIXED (the cheap ones, as ruled): realpath, literal `cd`, `cp -t` / `--target-directory`,
+  `tar -C`, `unzip -d`, `find -exec` / `-delete`, `eval`, protected paths in text piped into a stdin interpreter /
+  shell. DISMISSED beyond that (`vim -es`, paths built at run time): the threat model's ceiling, stated in README,
+  docs/06 and guard.py; H-0006.
+- HIGH-4 quoted overrides — FIXED: `refusal.forced` ignores every override while `CLAUDECODE` is set; the guard also
+  matches the unquoted words.
+- HIGH-5 relative deny — FIXED: `Edit(//<harness>/**)`; checked against code.claude.com/docs/en/permissions
+  (2026-12-18): "`//path` Absolute path from filesystem root … `/path` Path relative to the settings source".
+- HIGH-6 assume-unchanged / skip-worktree — FIXED: `paths.flagged` refuses at check-commit and deploy.
+- MED-1 parse error — FIXED: a shlex error blocks. MED-2 — FIXED (unclosed comment to EOF, link-reference lines,
+  fence length). MED-3 — FIXED (KEEP case must be in HEAD's file); the helper-edit ceiling documented in docs/05
+  (H-0003). MED-4 — FIXED: `unprotected` may not cover the top / `.git` / harness.toml; migrate reads HEAD's config.
+  MED-5 — FIXED with C1. MED-6 — FIXED (all staged A/M docs). MED-7 — FIXED (dirtiness re-checked after the command).
+- LOW-1 `fill` — FIXED (one `re.sub`). LOW-2 — FIXED (header line). LOW-3, LOW-4 — FIXED as README adoption notes.
+  LOW-5 — FIXED (citation under the design dir, naming the ID). LOW-6 — FIXED (dot-globs only). LOW-7 — FIXED
+  (classname check; README recipe `--runTestsByPath`). LOW-8 — FIXED (knob deleted; FloorTest replaces
+  `sys.version_info`). LOW-9 — FIXED (the review table covers chmod, dd, curl, wget, formatters, ln, awk / perl
+  in-place, find, substitutions, tee, truncate).
+- Deferred-file note "a test file deleted mid-run raises FileNotFoundError" — FIXED by C12.
+- A spot-check after the fold found two surviving mutants (the citation ID check; `cd` tracking) — FIXED with rows in
+  `tests/test_review_more.py`, proven red against each mutant.
 
 ## 13. Simplicity
 
@@ -991,6 +1107,10 @@ Deliberately NOT built, and when to add it:
 
 ## 14. Approval
 
+DIFF RECONFIRMED 2026-12-18 — owner, verbatim: "H-0001 diff reconfirmed" (after both code reviews were folded; 143
+tests OK; standards clean). The first code commit is the adoption baseline (no hook installed yet); `harness init`
+then installs the gates on this repo.
+
 Owner's decisions, recorded 2026-12-18 (as given in the brief for this design pass):
 1. One stdlib-only Python 3.11+ program `harness` with subcommands `red`, `keep`, `suite`, `check-commit`
    (+ `--dry-run`), `deploy`, `migrate`, `standards`, `guard` (Claude Code PreToolUse guardrail), `notify` (a "waiting
@@ -1014,3 +1134,9 @@ refused; 6. ship the unittest → JUnit helper; 7. per-project guard rules in `h
 for now; 9. gated = every tracked file except an `ungated` list.
 
 design approved 2026-12-18 — owner, verbatim: "H-0001 design approved".
+
+Threat model (owner, 2026-12-18, verbatim "per your recommendation on Harness security", after the blind code review
+showed same-user shell bypasses): option 1 — the harness stops MISTAKES AND SHORTCUTS, not an agent determined to cheat;
+every common and cheap bypass the reviews found is closed, above all: deploy refuses any commit without a passed-gate
+record; the docs state the ceiling plainly ("not a security boundary against a hostile agent"). A real boundary (gate
+state owned by a separate OS user or a server) is filed as H-0006.

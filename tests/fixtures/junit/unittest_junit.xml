@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- CAPTURED 2026-12-18 from harness/unittest_junit.py (Python 3.12.3) in sample_project (exit 0):
+     python3 -I harness/unittest_junit.py r.xml tests/test_calc.py
+     tests/test_junit.py MapTest.test_unittest_junit_ids_and_imports regenerates this shape live on every run. -->
+<testsuites><testsuite name="tests/test_calc.py" tests="1" errors="0" failures="0"><testcase classname="tests.test_calc.CalcTest" name="test_add" file="tests/test_calc.py" /></testsuite></testsuites>

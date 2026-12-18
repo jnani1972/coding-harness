@@ -1,0 +1,61 @@
+# harness.toml — this project's facts for the coding harness (written by `harness init`; edit every TODO).
+# Every key the harness reads is listed; an unknown key, a wrong type or a value still reading TODO is refused.
+# Globs: "/" separates; * and ? never cross "/"; "**/" matches zero or more directories.
+
+# Work-item IDs: this prefix + 1–6 digits (+ an optional lowercase letter), e.g. "W-0042".
+id_prefix = "TODO"
+# design_dir = "design"                       # design docs, one per work item, frontmatter `name:` starts with its ID
+# deferred_items = "deferred-items.md"        # the one list of everything open
+# ungated = ["design/**", "deferred-items.md", "**/*.md"]   # the ONLY paths a commit may change without the gates;
+#                                             # harness.toml is gated whatever this says
+# Build caches must be git-ignored (e.g. __pycache__/, node_modules/, dist/): the suite record hashes every
+# untracked, non-ignored gated file, so a cache written during the suite voids the suite's own record.
+
+[[runners]]                                   # one per test framework
+name = "TODO"                                 # e.g. "pytest"
+kind = "TODO"                                 # pytest | vitest | jest | gotestsum | unittest (other kinds: suite only)
+tests = ["TODO"]                              # globs of the test files this runner owns, e.g. "tests/**/test_*.py"
+# cwd = "."                                   # directory the commands run in
+run = "TODO"                                  # ONE file, writing JUnit to {junit}; placeholders {file} {junit} {harness}
+#   pytest:   python -m pytest -q -p no:cacheprovider -o junit_family=xunit1 --junitxml={junit} {file}
+#   unittest: python3 -I {harness}/harness/unittest_junit.py {junit} {file}
+#   vitest:   node_modules/.bin/vitest run --reporter=junit --outputFile.junit={junit} {file}
+suite = "TODO"                                # the full suite; only its exit code is read
+# timeout_s = 3600
+
+[suite]
+# inputs = []                                 # commands whose stdout is part of the suite record's key — the runtime
+#                                             # image id, a lockfile hash, `TZ=… date +%F` if behaviour is date-bound
+
+[keep]
+# links = []                                  # work-tree paths symlinked into the KEEP copy, e.g. "frontend/node_modules"
+
+[quiet_hours]
+# command = ""                                # exit 0 = deploying is OK now; anything else refuses deploy / migrate --apply
+
+# [deploy.services.backend]
+# command = "TODO"                            # builds, recreates, health-waits; exit 0 = deployed
+# paths = ["**"]                              # what this service ships
+# needs_suite = true
+
+[migrate]
+# dir = ""                                    # unset: migrate is disabled
+# dry_run = ""                                # {file}; must change nothing
+# apply = ""                                  # {file}
+
+[standards]
+# paths = ["**/*.py"]
+# skip = ["**/tests/**", "**/migrations/**"]
+# max_function_lines = 25
+# max_nesting = 2
+# markers = ["# noqa", "# type:", "# pragma", "# allowlist:", "# ponytail:"]
+
+[guard]
+# protected = []                              # extra absolute paths treated as the repo (e.g. a container bind mount)
+# unprotected = []                            # repo-relative dirs a shell may write (a scratch or log dir)
+# [[guard.refuse]]
+# argv = ["docker", "compose", "up"]
+# why = "deploy only through: harness deploy <service>"
+
+[notify]
+# command = ""                                # gets the message in $HARNESS_MESSAGE, e.g. notify-send 'Claude Code' "$HARNESS_MESSAGE"

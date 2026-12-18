@@ -1,0 +1,26 @@
+id_prefix = "S-"
+
+[[runners]]
+name = "unittest"
+kind = "unittest"
+tests = ["tests/test_*.py"]
+run = "python3 -I {harness}/harness/unittest_junit.py {junit} {file}"
+suite = "python3 -m unittest discover -s tests -t . && test ! -e control/red"
+timeout_s = 60
+
+[quiet_hours]
+command = "python3 quiet.py"
+
+[deploy.services.app]
+command = "python3 deploy_cmd.py app"
+paths = ["app/**", "migrations/**", "harness.toml"]
+
+[deploy.services.proxy]
+command = "python3 deploy_cmd.py proxy"
+paths = ["proxy.conf"]
+needs_suite = false
+
+[migrate]
+dir = "migrations"
+dry_run = "python3 db_cmd.py dry-run {file}"
+apply = "python3 db_cmd.py apply {file}"

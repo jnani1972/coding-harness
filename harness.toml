@@ -1,0 +1,14 @@
+id_prefix = "H-"
+design_dir = "design"
+deferred_items = "deferred-items.md"
+
+[[runners]]
+name = "unittest"
+kind = "unittest"
+tests = ["tests/test_*.py"]
+run = "python3 -I {harness}/harness/unittest_junit.py {junit} {file}"
+suite = "python3 -m unittest discover -s tests -t ."
+timeout_s = 900
+
+[standards]
+paths = ["harness/**/*.py", "bin/harness"]

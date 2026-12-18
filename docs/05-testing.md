@@ -10,6 +10,17 @@
   Import the not-yet-written names **inside** the test body.
 - A test that must hold before *and* after the change (a survival test) is marked **KEEP** and proven **green on
   the old code**. Never mix red rows and KEEP rows in a file the runner proves as a whole.
+- The commands: `harness red <file>` (prints the ids it recorded — copy them into the test list as
+  `` `<path>::<case>` ``), `harness keep <file>` (runs it in a copy of HEAD). A proof is per FILE: commit a work
+  item's tests in one commit; a row added to an already-proven file goes in a file of its own.
+- Every test file a commit stages must appear in **that work item's own** test list: a repaired test as a KEEP
+  row, a deleted one as a DELETE row. Fixing someone else's test is a small work item of its own.
+- A KEEP row's test must already exist in HEAD's file: a new test is a red row, never KEEP.
+- A proof is keyed on the test FILE's bytes only: editing a helper it imports (`conftest.py`, `tests/support.py`)
+  after the proof leaves the proof standing. Prove again after touching shared test helpers; the harness cannot see
+  it (H-0003 is the per-test fingerprint that would).
+- A KEEP run that reads the live tree (an absolute path in a test) is not green-on-HEAD; the harness cannot see it.
+- Build caches are git-ignored, or the suite voids its own record (see `06-workflow.md`, the commands).
 
 ## Assert observable behaviour
 - Call the real entry point and observe what the system **does**. Never assert what the source **says**

@@ -28,6 +28,28 @@ never whether a stage runs.
 | 11 | deploy | migrations through the one runner (dry run first); the deploy through the one deploy command | the owner's explicit go; outside the project's quiet hours |
 | 12 | record | measured live values; status DEPLOYED / CLOSED; the deferred-items rows | every deferred item has a tracking row; every as-built document matches what went live; nothing left behind |
 
+## The commands (the `harness` program; adopt with `harness init`)
+| stage | command | what it enforces |
+|---|---|---|
+| 5 build | `harness red <test files>` / `harness keep <test files>` | a red proof per test file (failing for a real reason on the work tree) / a KEEP proof (green on HEAD's code), recorded under `.git/harness/` and keyed by the file's path and content |
+| 6 standards | `harness standards [files]` | the complexity budget and header rule on Python files (also run inside the commit gate) |
+| 8 suite | `harness suite [--members ID ID …]` | every runner's suite; a green record keyed by the gated tree, the migration head and the project's `[suite] inputs` |
+| 9 commit | `hooks/commit-msg` → `harness check-commit` (`--dry-run -m MSG` to preview) | the design doc, its reviews and approval tokens, every staged test file in THIS item's §6 (a repaired test is a KEEP row, a deleted one a DELETE row), the proofs, standards, and a green suite record for the tree |
+| 11 deploy | `harness migrate <file> --dry-run`, then `--apply`; `harness deploy <service>` | migrations dry-run first, logged, ordered; a clean gated tree, the suite record, every commit since the last deploy through its gates, quiet hours |
+
+- **Merge trains:** committing work items one at a time over one green tree needs `harness suite --members A B …`
+  with two or more members; the commit of any other item refuses while gated changes are unstaged.
+- **Build caches are git-ignored** (`__pycache__/`, `node_modules/`, `dist/` …): the suite record hashes every
+  untracked, non-ignored gated file, so a cache written during the suite would void the suite's own record.
+- **Overrides are the owner's:** `HARNESS_FORCE_<NAME>=1`, typed in the owner's own terminal, each logged; the guard
+  blocks any agent command holding one, and the harness ignores every override inside a Claude Code session
+  (`CLAUDECODE` set). At commit time only the incident override exists.
+- **Every shipped commit passed the hook:** a passing commit gate records its tree; `harness deploy` refuses any
+  commit in its range without that record (a `--no-verify`, revert, cherry-pick or plumbing commit). Re-make such a
+  commit through the gate.
+- **Threat model:** the gates stop mistakes and shortcuts; they are not a security boundary against a hostile agent
+  running as the same OS user (see the README and H-0006).
+
 ## Never
 - Code before stages 2–4; a test after its code.
 - A live mutating call from a diagnostic or a review.

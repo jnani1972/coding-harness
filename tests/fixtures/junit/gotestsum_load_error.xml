@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- VERIFY — NOT CAPTURED (no go on the build host, 2026-12-18). Hand-written: a package that fails to build is
+     reported by gotestsum as a failed testcase named after the package ("[build failed]"), defined in no file. -->
+<testsuites tests="1" failures="1" errors="0" time="0.000">
+  <testsuite tests="1" failures="1" time="0.000" name="example.com/calc" timestamp="2026-12-18T00:00:00Z">
+    <testcase classname="example.com/calc" name="TestMain" time="0.000">
+      <failure message="Failed" type="">[build failed]</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

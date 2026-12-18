@@ -21,3 +21,5 @@ Hard rules, always:
 - Reviews are blind and run by a non-author; their findings are evidence, not authority.
 - No live mutating call from a diagnostic or a review; deploys and migrations only through their one command.
 - Leave nothing behind.
+- The gates are commands: `harness red|keep <tests>`, `harness suite`, `harness check-commit --dry-run -m MSG`,
+  `harness migrate <file> --dry-run|--apply`, `harness deploy <service>` (`docs/06-workflow.md`, the commands).

@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- CAPTURED 2026-12-18 from harness/unittest_junit.py (Python 3.12.3) in a copy of sample_project, where
+     tests/test_broken.py is `import nosuchmodule` (exit 1): python3 -I harness/unittest_junit.py r.xml tests/test_broken.py
+     The import error is unittest's _FailedTest, written as an <error> and counted in the suite's errors. -->
+<testsuites><testsuite name="tests/test_broken.py" tests="1" errors="1" failures="0"><testcase classname="unittest.loader._FailedTest.tests" name="test_broken" file="tests/test_broken.py"><error /></testcase></testsuite></testsuites>

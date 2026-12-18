@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- CAPTURED 2026-12-18, vitest 4.1.2 (node 20.20.2), a scratch root with no config; runner cwd = frontend/:
+     vitest run ‑‑root . ‑‑reporter=junit ‑‑outputFile.junit=vitest.xml src/a.test.js (‑‑ is U+2011 twice)
+     (no file attr; classname = the file relative to cwd; name = titles joined by " > "). Bodies trimmed. -->
+<testsuites name="vitest tests" tests="4" failures="1" errors="0" time="0.022739366">
+    <testsuite name="src/a.test.js" timestamp="2026-12-18T11:21:08.586Z" hostname="host" tests="4" failures="1" errors="0" skipped="1" time="0.022739366">
+        <testcase classname="src/a.test.js" name="outer &gt; inner &gt; does x" time="0.017443355">
+            <failure message="expected 1 to be 2 // Object.is equality" type="AssertionError">(body trimmed)</failure>
+        </testcase>
+        <testcase classname="src/a.test.js" name="outer &gt; does y" time="0.000910044">
+        </testcase>
+        <testcase classname="src/a.test.js" name="top level" time="0.000409342">
+        </testcase>
+        <testcase classname="src/a.test.js" name="skipped one" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+</testsuites>

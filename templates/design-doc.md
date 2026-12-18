@@ -50,6 +50,9 @@ Every stale artifact the change touches (dead code, false docs, stale tests, wro
 Each "later" item with its tracking row in the deferred-items list. Empty is fine; untracked is not.
 
 ## 12. Reviews
+<!-- Under each heading write "Not run." until the review is done, then its result — and cite the report path (a
+file committed in the repo). The commit gate refuses a body that is empty, reads Not run / owed / TODO, or cites no
+committed file. (The bodies stay empty in this template: an untouched copy then reads "missing or empty".) -->
 ### Architecture pass (design) — by a non-author; report path; each candidate ADOPTED / FILED / RULED
 ### Design red team — blind; report path; each finding's disposition
 ### Architecture pass (code)
@@ -59,4 +62,10 @@ Each "later" item with its tracking row in the deferred-items list. Empty is fin
 What was deliberately NOT built, and when to add it.
 
 ## 14. Approval
-The owner's rulings, verbatim, dated. "design approved <date>". Later: "DIFF RECONFIRMED <date>" as the first line.
+<!-- The commit gate reads these exact spellings (case as shown; dates YYYY-MM-DD; text in comments or code blocks
+never counts):
+  DIFF RECONFIRMED 2026-01-31            ← the FIRST non-blank line of this section, once the owner re-confirms the diff
+  design approved 2026-01-31             ← anywhere in this section
+  INCIDENT 2026-01-31: <what live damage>   ← only for the owner's HARNESS_FORCE_INCIDENT=1
+  STANDARDS EXCEPTION: <path> → <ID>     ← <ID> is ANOTHER open item whose name: names <path> -->
+The owner's rulings, verbatim, dated.

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- VERIFY — NOT CAPTURED: neither go nor gotestsum exists on the build host (2026-12-18). Hand-written to the shape
+     gotestsum ‑‑junitfile (U+2011) documents: one <testsuite> per package, classname = the package import path, name = TestX
+     or TestX/sub. The package holds calc_test.go (TestAdd, TestAdd/zero) and other_test.go (TestOther). -->
+<testsuites tests="3" failures="1" errors="0" time="0.010">
+  <testsuite tests="3" failures="1" time="0.010" name="example.com/calc" timestamp="2026-12-18T00:00:00Z">
+    <testcase classname="example.com/calc" name="TestAdd/zero" time="0.000">
+      <failure message="Failed" type="">calc_test.go:12: got 1 want 0</failure>
+    </testcase>
+    <testcase classname="example.com/calc" name="TestAdd" time="0.000">
+      <failure message="Failed" type="">calc_test.go:12: got 1 want 0</failure>
+    </testcase>
+    <testcase classname="example.com/calc" name="TestOther" time="0.000"></testcase>
+  </testsuite>
+</testsuites>

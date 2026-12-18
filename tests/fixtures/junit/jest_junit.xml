@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- VERIFY — NOT CAPTURED: neither jest nor jest-junit exists on the build host (2026-12-18). Hand-written to the
+     shape jest-junit documents under the env of design §4.5 (JEST_JUNIT_CLASSNAME="{filepath}",
+     JEST_JUNIT_TITLE="{classname} > {title}", JEST_JUNIT_ANCESTOR_SEPARATOR=" > ", JEST_JUNIT_ADD_FILE_ATTRIBUTE=true):
+     a top-level test's title keeps a leading " > ". Replace with a real capture before relying on the jest row. -->
+<testsuites name="jest tests" tests="3" failures="1" errors="0" time="0.5">
+  <testsuite name="src/a.test.js" errors="0" failures="1" skipped="0" timestamp="2026-12-18T00:00:00" time="0.4" tests="3">
+    <testcase classname="src/a.test.js" name="outer &gt; does x" time="0.01" file="src/a.test.js">
+      <failure>Error: expect(received).toBe(expected)</failure>
+    </testcase>
+    <testcase classname="src/a.test.js" name="outer &gt; does z" time="0.01" file="src/a.test.js">
+    </testcase>
+    <testcase classname="src/a.test.js" name=" &gt; does y" time="0.01" file="src/a.test.js">
+    </testcase>
+  </testsuite>
+</testsuites>
