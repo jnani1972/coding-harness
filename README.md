@@ -30,7 +30,7 @@ fact-owners table — in its own agent file.
 
 ## Roadmap
 1. **Documents** — this release.
-2. **Gate scripts**, driven by one per-project config file (`harness.config.yaml`: test commands, deploy surface,
+2. **Gate scripts** (`design/H-0001-gate-scripts.md`), driven by one per-project config file (`harness.toml`: test commands, deploy surface,
    deploy and migration commands, docs location, ID prefix, quiet hours, size limits):
    - red / keep proof records per test file (content-hashed);
    - the suite runner whose record is keyed to its inputs;
