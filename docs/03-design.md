@@ -1,6 +1,11 @@
 # Design — the Ponytail ladder, the architecture pass, the blind red team
 
 ## 1. The Ponytail ladder — the smallest design that works
+The **initial design of every work item is drafted by a Ponytail agent** — a fresh agent that loads the Ponytail
+skill (deletion first, then this ladder) and still does the evidence work of `02-before-you-touch-code.md`. A draft
+written any other way gets a Ponytail design pass before the owner is asked anything. Only then the architecture pass
+and the blind red team.
+
 Climb it *after* you understand the problem (see `02-before-you-touch-code.md`), never instead of it. Stop at the
 first rung that holds:
 
